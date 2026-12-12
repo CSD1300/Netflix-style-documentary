@@ -1,6 +1,6 @@
-# Make a Wikipedia documentary video in a cloned voice
+# Make a Netflix-style investigative documentary video in a cloned voice
 
-The finished deliverable is one editable Videosly project and its MP4. Evidence pictures (real people, places, documents, maps and anything with words) come from Wikimedia Commons or from text cards rendered on the user's computer, and are uploaded to the Videosly media library as `lib:<id>`. Abstract pictures (mood, metaphor, atmosphere) are drawn by Videosly's image model from a caption. The narrator is a CloneVoice clone or a Videosly system voice.
+The finished deliverable is one editable Videosly project and its MP4. Evidence pictures (real people, places, documents, maps and anything with words) come from Wikimedia Commons or from text cards rendered on the user's computer, and are uploaded to the Videosly media library as `lib:<id>`. Abstract pictures (mood, metaphor, atmosphere) are drawn by Videosly's image model from a caption. The narrator is a CloneVoice clone or a Videosly system voice. Every project uses the mandatory Netflix-style investigative visual, narration, captions and music defaults below.
 
 **Verification status.** This repo has not been run end to end. The CloneVoice form, the numeric voice ID, generation with uploaded `lib:` clips, polling, automatic MP4 rendering and the stall guard were confirmed in sibling runs on 2026-12-04 ([what was confirmed](docs/tested-run.md)). Uploading still images, pictures drawn by Videosly from captions, mixing `lib:` and drawn pictures in one call, `replace_picture` edits and the scripts in this repo are **(to confirm in a run)**. Read the live tool schema before every Videosly write; arguments here are examples.
 
@@ -11,6 +11,20 @@ SK=skills/clonevoice-videosly-wikipedia-documentary-videos
 ```
 
 ## The stage gates
+
+## Mandatory Netflix-style investigative defaults
+
+These are production defaults for every video unless the user explicitly requests a different treatment. Do not wait for the user to ask for the style.
+
+- **Videosly visual style:** set the style/look field to the exact Videosly value `movie`. The intended treatment is a dark, moody, premium investigative documentary: cinematic contrast, restrained palette, deep shadows, selective red highlights and deliberate compositions. Verify supported fields and enum values against the live Videosly guide/schema before every write; never invent a parameter.
+- **Scene image prompts:** default to a dark evidence-board aesthetic, composed vertically at **9:16** unless the user explicitly chooses another aspect ratio. Prompt for a dark chalkboard or corkboard background; taped archival or Polaroid photographs; red-string connections; highlighted documents, ledgers and case notes; bold typewriter-style labels; dramatic chiaroscuro lighting; layered visual depth; realistic paper, tape and pin textures; restrained red accents. Keep the scene legible and uncluttered, with one clear visual focal point.
+- **Truthful visual treatment:** evidence-board styling is a visual framing device, not permission to fabricate evidence. Never imply a fictional connection, forged document, fabricated quotation, or generated image is an authentic historical photograph. Label illustrative reconstructions when needed. Real identifiable people and real event photographs must use properly sourced real images, not generated likenesses.
+- **Pacing and narration:** use a tight investigative hook that opens on an anomaly, contradiction, unanswered question or consequential discovery. Use short, punchy sentences, one idea per sentence, deliberate escalation and purposeful reveals. Build toward a strong closing twist, reversal or final implication that is supported by the research. Do not manufacture a twist or overstate unresolved claims.
+- **Captions:** default to the exact Videosly captions preset `cinema`. Discover/confirm the preset via `videosly_find_options` and use the returned supported value. Do not silently substitute another preset.
+- **Music:** default to a dark, suspenseful investigative-documentary background track. Discover available tracks with `videosly_find_options`; choose the closest supported track and keep it low beneath the narration. If the desired mood cannot be matched, report the available limitation rather than claiming a track was applied.
+- **Aspect ratio:** default to 9:16 for this visual treatment. Preserve the stage-gate rule: offer/select duration and ratio at the appropriate stage, honour an explicit user choice, and check account limits. When a user explicitly selects 16:9, adapt the evidence-board layout to that canvas rather than forcing vertical output.
+- **Plan consistency:** store the selected style, caption preset, music selection and aspect ratio in `output/<slug>/plan.json` where the plan schema supports them. Keep the plan aligned with the actual values sent to Videosly.
+
 
 Do one stage per reply, show its result, then stop and wait. Move on when the user approves, picks a number or says "next". If the user asks for changes, redo the same stage. End each stage reply with one line naming the next step. If the user already gave a later input (a topic, a length, a voice), skip the stage it answers.
 
@@ -43,7 +57,7 @@ Strong topics have a date, a place you can show, named people with free photos o
 
 ## 2. Stage 2: length and ratio
 
-Ask once. Default 60 seconds, 16:9. Offer:
+Ask once. Default 60 seconds, 9:16. The evidence-board composition is the default visual format; honour an explicit ratio choice. Offer:
 
 | Length | Planning words (140/min) | Pictures (approx.) |
 |---|---|---|
@@ -63,7 +77,7 @@ Run several searches (timeline, causes, key people, numbers, aftermath, disputes
 
 ### Script
 
-Write for the ear: sentences of 6–16 words, one idea each, concrete dates, places, names and numbers. Open on the most dramatic moment, then step back. Give the eye something new every few seconds. End by answering the opening question with one memorable line. No "like and subscribe".
+Write for the ear: sentences of 6–16 words, one idea each, concrete dates, places, names and numbers. Open with a tight investigative hook built around an anomaly, contradiction, unanswered question or consequential discovery; then step back. Use short punchy sentences, reveal evidence progressively and give the eye something new every few seconds. End with a strong research-supported twist, reversal or final implication. Never invent a twist. No "like and subscribe".
 
 Word budget: plan at about 140 words a minute. Cloned CloneVoice voices read about 2.2 words a second (about 130 a minute) in Videosly tests: a 149-word script came out at 69 seconds. If the account's limit is tight, plan at 130 a minute.
 
@@ -193,8 +207,8 @@ If the MCP upload refuses images or the chat cannot PUT a file, use the browser:
 ### 5.6 Choose the look
 
 - Call `videosly_list_skills` and, if one fits a documentary or still-picture video, `videosly_get_skill` for its instructions. Take the caption field name and the cue/timing field names for pictures from `videosly_get_guide` or that skill.
-- Captions: `videosly_find_options {"kind":"captions","query":"clean"}` and use the returned preset.
-- Music: default none (`music: {"track": "none"}`). If the user asked for music, use `videosly_find_options {"kind":"music"}` and keep it low under the narration.
+- Captions: `videosly_find_options {"kind":"captions","query":"cinema"}` and use the returned `cinema` preset.
+- Music: always use a dark suspenseful investigative-documentary track by default. Discover options with `videosly_find_options` and keep the selected track low under narration.
 
 ### 5.7 Generate one project
 
